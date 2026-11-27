@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DPP50113 – Risk Management & Insurance Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, "Segoe UI", system-ui, sans-serif; background: #f0f2f5; color: #1f2328; font-size: 14px; line-height: 1.6; }
+
+    header { background: #1a3a5c; color: #fff; padding: 18px 32px; display: flex; align-items: center; gap: 16px; }
+    header .badge { background: #3b82d4; color: #fff; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; }
+    header h1 { font-size: 20px; font-weight: 700; }
+    header p  { font-size: 12px; opacity: 0.75; margin-top: 2px; }
+
+    .tab-nav { background: #fff; border-bottom: 2px solid #e5e7eb; display: flex; padding: 0 32px; gap: 4px; }
+    .tab-btn { padding: 14px 22px; border: none; background: none; cursor: pointer; font-size: 13px; font-weight: 600; color: #57606a; border-bottom: 3px solid transparent; margin-bottom: -2px; transition: color 0.2s, border-color 0.2s; }
+    .tab-btn:hover { color: #1a3a5c; }
+    .tab-btn.active { color: #1a3a5c; border-bottom-color: #3b82d4; }
+
+    .tab-content { display: none; padding: 28px 32px; max-width: 1200px; margin: 0 auto; }
+    .tab-content.active { display: block; }
+    .section-title { font-size: 18px; font-weight: 700; color: #1a3a5c; margin-bottom: 6px; }
+    .section-desc  { font-size: 13px; color: #57606a; margin-bottom: 24px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 20px; }
+    .card-title { font-size: 12px; font-weight: 700; color: #57606a; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 14px; }
+
+    .risk-matrix { width: 100%; border-collapse: collapse; font-size: 11px; }
+    .risk-matrix th, .risk-matrix td { border: 1px solid #e5e7eb; text-align: center; padding: 6px 3px; }
+    .risk-matrix th { background: #f7f8fa; font-weight: 700; color: #57606a; font-size: 10px; }
+    .rm-low  { background: #dcfce7; color: #166534; font-weight: 700; }
+    .rm-med  { background: #fef9c3; color: #854d0e; font-weight: 700; }
+    .rm-high { background: #fed7aa; color: #9a3412; font-weight: 700; }
+    .rm-crit { background: #fecaca; color: #991b1b; font-weight: 700; }
+
+    .steps { display: flex; flex-direction: column; gap: 8px; }
+    .step { display: flex; align-items: flex-start; gap: 12px; }
+    .step-num { flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%; background: #1a3a5c; color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+    .step-body strong { font-size: 12px; color: #1a3a5c; display: block; }
+    .step-body span   { font-size: 11px; color: #57606a; }
+    .step-arrow { color: #3b82d4; padding-left: 12px; }
+
+    .method-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .method-card { border-radius: 8px; padding: 12px 14px; border-left: 4px solid; }
+    .method-card.avoid    { border-color: #ef4444; background: #fff5f5; }
+    .method-card.control  { border-color: #f59e0b; background: #fffbeb; }
+    .method-card.retain   { border-color: #3b82f6; background: #eff6ff; }
+    .method-card.transfer { border-color: #10b981; background: #f0fdf4; }
+    .method-card strong { font-size: 12px; display: block; margin-bottom: 3px; }
+    .method-card span   { font-size: 11px; color: #57606a; }
+
+    .principles-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
+    .principle-card { border-radius: 10px; padding: 16px; border-top: 4px solid; }
+    .principle-card:nth-child(1) { border-color: #3b82d4; background: #eff6ff; }
+    .principle-card:nth-child(2) { border-color: #10b981; background: #f0fdf4; }
+    .principle-card:nth-child(3) { border-color: #f59e0b; background: #fffbeb; }
+    .principle-card:nth-child(4) { border-color: #8b5cf6; background: #f5f3ff; }
+    .principle-card:nth-child(5) { border-color: #ef4444; background: #fff5f5; }
+    .principle-card:nth-child(6) { border-color: #ec4899; background: #fdf2f8; }
+    .principle-card .p-num  { font-size: 10px; font-weight: 700; opacity: 0.6; margin-bottom: 3px; }
+    .principle-card .p-name { font-size: 13px; font-weight: 700; color: #1a3a5c; margin-bottom: 5px; }
+    .principle-card .p-def  { font-size: 11px; color: #57606a; line-height: 1.5; }
+    .principle-card .p-eg   { font-size: 11px; margin-top: 5px; font-style: italic; color: #374151; }
+
+    .compare-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .compare-table th { background: #1a3a5c; color: #fff; padding: 9px 12px; text-align: left; }
+    .compare-table td { padding: 8px 12px; border-bottom: 1px solid #e5e7eb; }
+    .compare-table tr:nth-child(even) td { background: #f7f8fa; }
+
+    .claim-steps { display: flex; }
+    .claim-step { flex: 1; text-align: center; padding: 12px 6px; background: #f7f8fa; border: 1px solid #e5e7eb; position: relative; }
+    .claim-step:not(:last-child)::after { content: '▶'; position: absolute; right: -9px; top: 50%; transform: translateY(-50%); color: #3b82d4; font-size: 13px; z-index: 1; }
+    .claim-step:first-child { border-radius: 8px 0 0 8px; }
+    .claim-step:last-child  { border-radius: 0 8px 8px 0; }
+    .cs-num  { font-size: 10px; color: #57606a; }
+    .cs-name { font-size: 11px; font-weight: 700; color: #1a3a5c; margin: 3px 0; }
+    .cs-desc { font-size: 10px; color: #57606a; }
+
+    .risk-mapping { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .risk-mapping th { background: #1a3a5c; color: #fff; padding: 9px 12px; text-align: left; }
+    .risk-mapping td { padding: 8px 12px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+    .risk-mapping tr:nth-child(even) td { background: #f7f8fa; }
+    .rl { display: inline-block; padding: 2px 9px; border-radius: 20px; font-size: 10px; font-weight: 700; }
+    .rl.h { background: #fecaca; color: #991b1b; }
+    .rl.m { background: #fef9c3; color: #854d0e; }
+    .rl.l { background: #dcfce7; color: #166534; }
+
+    .chart-wrap { position: relative; height: 200px; }
+    footer { text-align: center; padding: 16px; font-size: 11px; color: #57606a; border-top: 1px solid #e5e7eb; background: #fff; margin-top: 32px; }
+
+    @media (max-width: 768px) {
+      .grid-2, .principles-grid { grid-template-columns: 1fr; }
+      .claim-steps { flex-direction: column; }
+      .claim-step:not(:last-child)::after { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div><div class="badge">DPP50113</div></div>
+  <div>
+    <h1>Risk Management &amp; Insurance Dashboard</h1>
+    <p>Principles of Risk Management and Insurance &nbsp;·&nbsp; Chapters 1–5 &nbsp;·&nbsp; PDP Reference</p>
+  </div>
+</header>
+
+<div class="tab-nav">
+  <button class="tab-btn active" onclick="switchTab('tab1',this)">📊 Risk Management</button>
+  <button class="tab-btn" onclick="switchTab('tab2',this)">🛡️ Insurance Principles &amp; Classes</button>
+  <button class="tab-btn" onclick="switchTab('tab3',this)">🌐 International Trade</button>
+</div>
+
+<!-- TAB 1 -->
+<div id="tab1" class="tab-content active">
+  <p class="section-title">Risk Management Overview</p>
+  <p class="section-desc">Chapter 1 · Concept of Risk, Hazard, Categories, Characteristics of Insurable Risk &amp; Risk Management Process</p>
+
+  <div class="grid-2" style="margin-bottom:20px;">
+    <div class="card">
+      <div class="card-title">🔥 Risk Priority Matrix (Likelihood × Severity)</div>
+      <table class="risk-matrix">
+        <thead>
+          <tr>
+            <th style="width:110px;text-align:left;padding-left:4px;">Likelihood ↓ / Severity →</th>
+            <th>Insignificant<br/><small>1</small></th>
+            <th>Minor<br/><small>2</small></th>
+            <th>Moderate<br/><small>3</small></th>
+            <th>Major<br/><small>4</small></th>
+            <th>Catastrophic<br/><small>5</small></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td style="font-size:10px;font-weight:600;text-align:left;padding-left:4px;">Almost Certain (5)</td><td class="rm-med">5</td><td class="rm-high">10</td><td class="rm-high">15</td><td class="rm-crit">20</td><td class="rm-crit">25</td></tr>
+          <tr><td style="font-size:10px;font-weight:600;text-align:left;padding-left:4px;">Likely (4)</td><td class="rm-low">4</td><td class="rm-med">8</td><td class="rm-high">12</td><td class="rm-high">16</td><td class="rm-crit">20</td></tr>
+          <tr><td style="font-size:10px;font-weight:600;text-align:left;padding-left:4px;">Possible (3)</td><td class="rm-low">3</td><td class="rm-med">6</td><td class="rm-med">9</td><td class="rm-high">12</td><td class="rm-high">15</td></tr>
+          <tr><td style="font-size:10px;font-weight:600;text-align:left;padding-left:4px;">Unlikely (2)</td><td class="rm-low">2</td><td class="rm-low">4</td><td class="rm-med">6</td><td class="rm-med">8</td><td class="rm-high">10</td></tr>
+          <tr><td style="font-size:10px;font-weight:600;text-align:left;padding-left:4px;">Rare (1)</td><td class="rm-low">1</td><td class="rm-low">2</td><td class="rm-low">3</td><td class="rm-low">4</td><td class="rm-med">5</td></tr>
+        </tbody>
+      </table>
+      <div style="display:flex;gap:12px;margin-top:10px;font-size:10px;flex-wrap:wrap;">
+        <span><span style="display:inline-block;width:11px;height:11px;background:#dcfce7;border:1px solid #ccc;vertical-align:middle;margin-right:3px;"></span>Low</span>
+        <span><span style="display:inline-block;width:11px;height:11px;background:#fef9c3;border:1px solid #ccc;vertical-align:middle;margin-right:3px;"></span>Medium</span>
+        <span><span style="display:inline-block;width:11px;height:11px;background:#fed7aa;border:1px solid #ccc;vertical-align:middle;margin-right:3px;"></span>High</span>
+        <span><span style="display:inline-block;width:11px;height:11px;background:#fecaca;border:1px solid #ccc;vertical-align:middle;margin-right:3px;"></span>Critical</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">🎯 Risk Handling Methods Distribution</div>
+      <div class="chart-wrap"><canvas id="chartMethods"></canvas></div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:20px;">
+    <div class="card">
+      <div class="card-title">📂 Categories of Risk &amp; Types of Hazard</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+        <div style="background:#eff6ff;border-radius:7px;padding:10px;border-left:3px solid #3b82d4;"><strong style="font-size:11px;color:#1a3a5c;">Pure Risk</strong><p style="font-size:10px;color:#57606a;margin-top:3px;">Loss or no loss only.<br/>📌 e.g. fire, theft, accident</p></div>
+        <div style="background:#fdf2f8;border-radius:7px;padding:10px;border-left:3px solid #ec4899;"><strong style="font-size:11px;color:#1a3a5c;">Speculative Risk</strong><p style="font-size:10px;color:#57606a;margin-top:3px;">Profit, loss or no loss.<br/>📌 e.g. stocks, gambling</p></div>
+        <div style="background:#fffbeb;border-radius:7px;padding:10px;border-left:3px solid #f59e0b;"><strong style="font-size:11px;color:#1a3a5c;">Fundamental Risk</strong><p style="font-size:10px;color:#57606a;margin-top:3px;">Affects entire economy.<br/>📌 e.g. war, flood</p></div>
+        <div style="background:#f0fdf4;border-radius:7px;padding:10px;border-left:3px solid #10b981;"><strong style="font-size:11px;color:#1a3a5c;">Particular Risk</strong><p style="font-size:10px;color:#57606a;margin-top:3px;">Affects individuals only.<br/>📌 e.g. car theft, burglary</p></div>
+      </div>
+      <div style="font-size:11px;font-weight:700;color:#57606a;text-transform:uppercase;margin-bottom:8px;">⚡ Types of Hazard</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+        <div style="background:#f7f8fa;border:1px solid #e5e7eb;border-radius:6px;padding:8px;"><strong style="font-size:11px;">Physical</strong><p style="font-size:10px;color:#57606a;margin-top:2px;">Physical conditions increase loss. e.g. wooden building.</p></div>
+        <div style="background:#f7f8fa;border:1px solid #e5e7eb;border-radius:6px;padding:8px;"><strong style="font-size:11px;">Moral</strong><p style="font-size:10px;color:#57606a;margin-top:2px;">Character defects — dishonesty, fraud.</p></div>
+        <div style="background:#f7f8fa;border:1px solid #e5e7eb;border-radius:6px;padding:8px;"><strong style="font-size:11px;">Morale</strong><p style="font-size:10px;color:#57606a;margin-top:2px;">Carelessness due to insurance coverage.</p></div>
+        <div style="background:#f7f8fa;border:1px solid #e5e7eb;border-radius:6px;padding:8px;"><strong style="font-size:11px;">Legal</strong><p style="font-size:10px;color:#57606a;margin-top:2px;">Legal/regulatory environment increases loss.</p></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">🔄 Risk Management Process (5 Steps)</div>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-body"><strong>Identifying Loss Exposures</strong><span>Questionnaires, financial statements, flow charts, inspection</span></div></div>
+        <div class="step-arrow">↓</div>
+        <div class="step"><div class="step-num">2</div><div class="step-body"><strong>Evaluating Potential Losses</strong><span>Estimate frequency &amp; severity; rank by relative importance</span></div></div>
+        <div class="step-arrow">↓</div>
+        <div class="step"><div class="step-num">3</div><div class="step-body"><strong>Selecting Risk Handling Techniques</strong><span>Financial or non-financial criteria (humanitarian, legal)</span></div></div>
+        <div class="step-arrow">↓</div>
+        <div class="step"><div class="step-num">4</div><div class="step-body"><strong>Implementing the Program</strong><span>Execute chosen method, implement procedures &amp; documentation</span></div></div>
+        <div class="step-arrow">↓</div>
+        <div class="step"><div class="step-num">5</div><div class="step-body"><strong>Controlling &amp; Review</strong><span>Monitor progress &amp; make necessary adjustments</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">🛠️ 4 Methods of Handling Risk</div>
+      <div class="method-grid">
+        <div class="method-card avoid"><strong>🚫 Risk Avoidance</strong><span>Avoid the activity that produces risk. e.g. Stop manufacturing a risky product.</span></div>
+        <div class="method-card control"><strong>🔧 Loss Control</strong><span>Reduce frequency (prevention) &amp; severity (minimisation). e.g. CCTV, sprinklers.</span></div>
+        <div class="method-card retain"><strong>💼 Risk Retention</strong><span>Bear the loss internally — planned or unplanned.</span></div>
+        <div class="method-card transfer"><strong>🤝 Risk Transfer</strong><span>Transfer via insurance or non-insurance contract.</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">✅ 8 Characteristics of Insurable Risk</div>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <div style="display:flex;gap:9px;font-size:12px;"><span style="color:#3b82d4;font-weight:700;flex-shrink:0;">1.</span><span><strong>Financial Value</strong> — Loss must be financially measurable</span></div>
+        <div style="display:flex;gap:9px;font-size:12px;"><span style="color:#3b82d4;font-weight:700;flex-shrink:0;">2.</span><span><strong>Large Number of Similar Risks</strong> — Enables accurate loss prediction</span></div>
+        <div style="display:flex;gap:9px;font-size:12px;"><span style="color:#3b82d4;font-weight:700;flex-shrink:0;">3.</span><span><strong>Pure Risk Only</strong> — No element of financial gain</span></div>
+        <div style="display:flex;gap:9px;font-size:12px;"><span style="color:#3b82d4;font-weight:700;flex-shrink:0;">4.</span><span><strong>No Catastrophic Losses</strong> — Must not overwhelm the insurer</span></div>
+        <div style="display:flex;gap:9px;font-size:12px;"><span style="color:#3b82d4;font-weight:700;flex-shrink:0;">5.</span><span><strong>Fortuitous Losses</strong> — Must be accidental and unintentional</span></div>
+        <div style="display:flex;gap:9px;font-size:12px;"><span style="color:#3b82d4;font-weight:700;flex-shrink:0;">6.</span><span><strong>Insurable Interest</strong> — Must have financial interest</span></div>
+        <div style="display:flex;gap:9px;font-size:12px;"><span style="color:#3b82d4;font-weight:700;flex-shrink:0;">7.</span><span><strong>Legal &amp; Not Against Public Policy</strong> — Object must be lawful</span></div>
+        <div style="display:flex;gap:9px;font-size:12px;"><span style="color:#3b82d4;font-weight:700;flex-shrink:0;">8.</span><span><strong>Reasonable Premium</strong> — Proportionate to potential loss</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 2 -->
+<div id="tab2" class="tab-content">
+  <p class="section-title">Insurance Principles &amp; Classes</p>
+  <p class="section-desc">Chapter 2, 3 &amp; 4 · How Insurance Works, 6 Principles, Operations &amp; Classes of Insurance</p>
+
+  <div class="card" style="margin-bottom:20px;">
+    <div class="card-title">💡 How Insurance Works — Pooling of Risk (Chapter 2)</div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:0;flex-wrap:wrap;">
+      <div style="text-align:center;padding:14px 18px;background:#eff6ff;border-radius:8px;border:1px solid #bfdbfe;min-width:130px;"><div style="font-size:22px;margin-bottom:5px;">👥</div><strong style="font-size:12px;color:#1a3a5c;">Large Group of Insured</strong><p style="font-size:10px;color:#57606a;margin-top:3px;">Share same risk</p></div>
+      <div style="font-size:22px;padding:0 10px;color:#3b82d4;">→</div>
+      <div style="text-align:center;padding:14px 18px;background:#fef3c7;border-radius:8px;border:1px solid #fde68a;min-width:130px;"><div style="font-size:22px;margin-bottom:5px;">💰</div><strong style="font-size:12px;color:#1a3a5c;">Pay Premium</strong><p style="font-size:10px;color:#57606a;margin-top:3px;">Into common fund</p></div>
+      <div style="font-size:22px;padding:0 10px;color:#3b82d4;">→</div>
+      <div style="text-align:center;padding:14px 18px;background:#f0fdf4;border-radius:8px;border:1px solid #bbf7d0;min-width:130px;"><div style="font-size:22px;margin-bottom:5px;">🏦</div><strong style="font-size:12px;color:#1a3a5c;">Common Fund</strong><p style="font-size:10px;color:#57606a;margin-top:3px;">Pooled together</p></div>
+      <div style="font-size:22px;padding:0 10px;color:#3b82d4;">→</div>
+      <div style="text-align:center;padding:14px 18px;background:#fff5f5;border-radius:8px;border:1px solid #fecaca;min-width:130px;"><div style="font-size:22px;margin-bottom:5px;">🩹</div><strong style="font-size:12px;color:#1a3a5c;">Pay Claims</strong><p style="font-size:10px;color:#57606a;margin-top:3px;">For few who suffer loss</p></div>
+    </div>
+    <p style="font-size:11px;color:#57606a;text-align:center;margin-top:12px;"><strong>Law of Large Numbers</strong> — the greater the number of similar risks, the more accurately losses can be predicted.</p>
+  </div>
+
+  <div style="font-size:12px;font-weight:700;color:#57606a;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px;">⚖️ 6 Principles of Insurance (Chapter 3)</div>
+  <div class="principles-grid">
+    <div class="principle-card"><div class="p-num">PRINCIPLE 1</div><div class="p-name">Insurable Interest</div><div class="p-def">Legal right to insure from legitimate financial interest. Must benefit from existence and suffer from its loss.</div><div class="p-eg">📌 You can insure your own house, NOT neighbour's. General: must exist at start AND at time of loss.</div></div>
+    <div class="principle-card"><div class="p-num">PRINCIPLE 2</div><div class="p-name">Utmost Good Faith</div><div class="p-def">Positive duty to disclose ALL material facts fully and accurately, whether asked or not. Duty on BOTH parties.</div><div class="p-eg">📌 Must disclose existing illness even if not asked. Breach = voidable contract.</div></div>
+    <div class="principle-card"><div class="p-num">PRINCIPLE 3</div><div class="p-name">Indemnity</div><div class="p-def">Restore insured to same financial position as before the loss. Insured shall NOT be better off after claim.</div><div class="p-eg">📌 Methods: Cash / Repair / Replacement / Reinstatement. Limits: Sum Insured, Excess, Average.</div></div>
+    <div class="principle-card"><div class="p-num">PRINCIPLE 4</div><div class="p-name">Subrogation</div><div class="p-def">After paying claim, insurer exercises insured's rights to recover loss from negligent third party.</div><div class="p-eg">📌 Prevents double recovery. Arises from: Tort / Contract / Statute / Subject Matter.</div></div>
+    <div class="principle-card"><div class="p-num">PRINCIPLE 5</div><div class="p-name">Contribution</div><div class="p-def">When multiple policies cover same loss, all insurers share payment proportionately.</div><div class="p-eg">📌 Two policies × RM100k → RM80k loss = each insurer pays RM40k only.</div></div>
+    <div class="principle-card"><div class="p-num">PRINCIPLE 6</div><div class="p-name">Proximate Cause</div><div class="p-def">The primary dominant cause setting in motion events leading to loss. Determines insurer's liability.</div><div class="p-eg">📌 Covered peril = claim paid. Excluded peril = claim denied. Types: Concurrent / Chain / Broken.</div></div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:20px;">
+    <div class="card">
+      <div class="card-title">📋 Life Insurance vs General Insurance (Chapter 4)</div>
+      <table class="compare-table">
+        <thead><tr><th>Feature</th><th>Life Insurance</th><th>General Insurance</th></tr></thead>
+        <tbody>
+          <tr><td>Contract Duration</td><td>Long-term</td><td>Short-term (1 year)</td></tr>
+          <tr><td>Premium</td><td>Level / Fixed</td><td>Varies at renewal</td></tr>
+          <tr><td>After Claim</td><td>Policy terminates</td><td>Policy continues</td></tr>
+          <tr><td>Risk over Time</td><td>Increases with age</td><td>Not necessarily</td></tr>
+          <tr><td>Contract Type</td><td>Aleatory</td><td>Indemnity</td></tr>
+          <tr><td>Utmost Good Faith</td><td>Required (both)</td><td>Required (both)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title">🏢 Insurance Company Operations (Chapter 3)</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;gap:9px;align-items:flex-start;padding:9px;background:#f7f8fa;border-radius:7px;"><span style="font-size:15px;">📐</span><div><strong style="font-size:12px;">Ratemaking</strong><p style="font-size:11px;color:#57606a;">Pricing &amp; premium calculation by an Actuary using statistical models.</p></div></div>
+        <div style="display:flex;gap:9px;align-items:flex-start;padding:9px;background:#f7f8fa;border-radius:7px;"><span style="font-size:15px;">🔎</span><div><strong style="font-size:12px;">Underwriting</strong><p style="font-size:11px;color:#57606a;">Assess &amp; select risks; determine premium, terms &amp; conditions.</p></div></div>
+        <div style="display:flex;gap:9px;align-items:flex-start;padding:9px;background:#f7f8fa;border-radius:7px;"><span style="font-size:15px;">📢</span><div><strong style="font-size:12px;">Production</strong><p style="font-size:11px;color:#57606a;">Sales &amp; marketing — agents (producers) sell policies.</p></div></div>
+        <div style="display:flex;gap:9px;align-items:flex-start;padding:9px;background:#f7f8fa;border-radius:7px;"><span style="font-size:15px;">📄</span><div><strong style="font-size:12px;">Claim Settlement</strong><p style="font-size:11px;color:#57606a;">Verify covered loss → Fair &amp; prompt payment → Personal assistance.</p></div></div>
+        <div style="display:flex;gap:9px;align-items:flex-start;padding:9px;background:#f7f8fa;border-radius:7px;"><span style="font-size:15px;">🔄</span><div><strong style="font-size:12px;">Reinsurance</strong><p style="font-size:11px;color:#57606a;">Primary insurer transfers part of risk to reinsurer. Increases capacity, stabilises profits.</p></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:20px;">
+    <div class="card-title">🌿 Types of Life Insurance (Chapter 4)</div>
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;">
+      <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:12px;text-align:center;"><div style="font-size:20px;margin-bottom:5px;">⏳</div><strong style="font-size:12px;color:#1a3a5c;">Term Life</strong><p style="font-size:10px;color:#57606a;margin-top:3px;">Specified period. Low premium. No payout if survived.</p></div>
+      <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:12px;text-align:center;"><div style="font-size:20px;margin-bottom:5px;">♾️</div><strong style="font-size:12px;color:#1a3a5c;">Whole Life</strong><p style="font-size:10px;color:#57606a;margin-top:3px;">Lifetime protection. Fixed premium. Growing cash value.</p></div>
+      <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:12px;text-align:center;"><div style="font-size:20px;margin-bottom:5px;">🏦</div><strong style="font-size:12px;color:#1a3a5c;">Endowment</strong><p style="font-size:10px;color:#57606a;margin-top:3px;">Insurance + savings. Lump sum on survival or death.</p></div>
+      <div style="background:#fdf2f8;border:1px solid #fbcfe8;border-radius:8px;padding:12px;text-align:center;"><div style="font-size:20px;margin-bottom:5px;">👴</div><strong style="font-size:12px;color:#1a3a5c;">Life Annuity</strong><p style="font-size:10px;color:#57606a;margin-top:3px;">Retirement pension. Periodic payments for lifetime.</p></div>
+      <div style="background:#f5f3ff;border:1px solid #ddd6fe;border-radius:8px;padding:12px;text-align:center;"><div style="font-size:20px;margin-bottom:5px;">📈</div><strong style="font-size:12px;color:#1a3a5c;">Investment-Linked</strong><p style="font-size:10px;color:#57606a;margin-top:3px;">Insurance + investment combined. Premium split into both.</p></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:20px;">
+    <div class="card-title">🏗️ Types of General Insurance (Chapter 4)</div>
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;">
+      <div style="background:#fff5f5;border:1px solid #fecaca;border-radius:8px;padding:12px;text-align:center;"><div style="font-size:20px;margin-bottom:5px;">🚗</div><strong style="font-size:12px;color:#1a3a5c;">Motor</strong><p style="font-size:10px;color:#57606a;margin-top:3px;">Act Only / Third Party / Third Party Fire &amp; Theft / Comprehensive</p></div>
+      <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:12px;text-align:center;"><div style="font-size:20px;margin-bottom:5px;">🔥</div><strong style="font-size:12px;color:#1a3a5c;">Fire</strong><p style="font-size:10px;color:#57606a;margin-top:3px;">Fire Policy / Consequential Loss / Houseowners / Householders</p></div>
+      <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:12px;text-align:center;"><div style="font-size:20px;margin-bottom:5px;">⚓</div><strong style="font-size:12px;color:#1a3a5c;">Marine</strong><p style="font-size:10px;color:#57606a;margin-top:3px;">Hull / Cargo / Time / Voyage / Mixed Policy</p></div>
+      <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:12px;text-align:center;"><div style="font-size:20px;margin-bottom:5px;">✈️</div><strong style="font-size:12px;color:#1a3a5c;">Aviation</strong><p style="font-size:10px;color:#57606a;margin-top:3px;">Hull (not in motion / in motion) / Cargo / Freight</p></div>
+      <div style="background:#f5f3ff;border:1px solid #ddd6fe;border-radius:8px;padding:12px;text-align:center;"><div style="font-size:20px;margin-bottom:5px;">⚖️</div><strong style="font-size:12px;color:#1a3a5c;">Liability</strong><p style="font-size:10px;color:#57606a;margin-top:3px;">Public / Product / Professional / Workers Comp / D&amp;O / Cyber</p></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📋 General Insurance Claim Settlement Process (Chapter 4)</div>
+    <div class="claim-steps">
+      <div class="claim-step"><div class="cs-num">Step 1</div><div class="cs-name">Notification</div><div class="cs-desc">Inform insurer within 14–30 days with full particulars &amp; claim form</div></div>
+      <div class="claim-step"><div class="cs-num">Step 2</div><div class="cs-name">Registration</div><div class="cs-desc">Insurer records claim in official register (electronic or manual)</div></div>
+      <div class="claim-step"><div class="cs-num">Step 3</div><div class="cs-name">Verification</div><div class="cs-desc">Investigate cause &amp; amount of loss; appoint loss adjuster if needed</div></div>
+      <div class="claim-step"><div class="cs-num">Step 4</div><div class="cs-name">Offer &amp; Discharge</div><div class="cs-desc">Settle via Cash / Repair / Replacement / Reinstatement + Discharge Note</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 3 -->
+<div id="tab3" class="tab-content">
+  <p class="section-title">International Trade Insurance</p>
+  <p class="section-desc">Chapter 5 · Types of Risk in Export/Import, Importance of Trade Insurance &amp; Types of Trade Insurance</p>
+
+  <div class="grid-2" style="margin-bottom:20px;">
+    <div class="card">
+      <div class="card-title">📊 Trade Risk Exposure Levels</div>
+      <div class="chart-wrap"><canvas id="chartTradeRisk"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">🛡️ Trade Insurance Coverage Distribution</div>
+      <div class="chart-wrap"><canvas id="chartTradeIns"></canvas></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:20px;">
+    <div class="card-title">🔗 Risk–Insurance Mapping Table (Chapter 5)</div>
+    <table class="risk-mapping">
+      <thead><tr><th>Type of Risk</th><th>Description</th><th>Level</th><th>Insurance Protection</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Transport &amp; Logistics</strong></td><td>Storms, collision, theft, piracy, fire at sea</td><td><span class="rl h">High</span></td><td>Marine Insurance, Cargo Insurance</td></tr>
+        <tr><td><strong>Credit Risk</strong></td><td>Trading partner fails to pay (counterparty risk)</td><td><span class="rl h">High</span></td><td>Credit Insurance</td></tr>
+        <tr><td><strong>Currency Risk</strong></td><td>Exchange rate fluctuations reduce profit</td><td><span class="rl h">High</span></td><td>Currency Insurance</td></tr>
+        <tr><td><strong>Delivery Risk</strong></td><td>Counterparty fails to deliver; damaged/lost cargo</td><td><span class="rl h">High</span></td><td>Cargo Insurance, Credit Insurance</td></tr>
+        <tr><td><strong>Political Risk</strong></td><td>Civil war, government change, regulation changes</td><td><span class="rl m">Medium</span></td><td>Political Risk Insurance</td></tr>
+        <tr><td><strong>Quality Risk</strong></td><td>Goods fail standards; rejected by buyer or customs</td><td><span class="rl m">Medium</span></td><td>Product Liability Insurance</td></tr>
+        <tr><td><strong>Legal Risk</strong></td><td>Different commercial laws per country</td><td><span class="rl m">Medium</span></td><td>Legal Liability Insurance</td></tr>
+        <tr><td><strong>Unforeseen Risk</strong></td><td>Natural disasters, pandemics (e.g. 2004 tsunami)</td><td><span class="rl m">Medium</span></td><td>Marine / Cargo Insurance</td></tr>
+        <tr><td><strong>Cultural &amp; Language</strong></td><td>Miscommunication, failed negotiations</td><td><span class="rl l">Low</span></td><td>Professional Indemnity (partly)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">📦 Types of Insurance in International Trade</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="padding:10px 12px;background:#eff6ff;border-radius:7px;border-left:4px solid #3b82d4;"><strong style="font-size:12px;">💱 Currency Insurance</strong><p style="font-size:11px;color:#57606a;margin-top:2px;">Protects against exchange rate fluctuations affecting business margins.</p></div>
+        <div style="padding:10px 12px;background:#fdf2f8;border-radius:7px;border-left:4px solid #ec4899;"><strong style="font-size:12px;">🏷️ Product Liability Insurance</strong><p style="font-size:11px;color:#57606a;margin-top:2px;">Covers legal liability from defective products causing harm to consumers.</p></div>
+        <div style="padding:10px 12px;background:#fffbeb;border-radius:7px;border-left:4px solid #f59e0b;"><strong style="font-size:12px;">📦 Cargo Insurance</strong><p style="font-size:11px;color:#57606a;margin-top:2px;">Covers loss or damage to goods in transit by sea, air or land.</p></div>
+        <div style="padding:10px 12px;background:#fff5f5;border-radius:7px;border-left:4px solid #ef4444;"><strong style="font-size:12px;">💳 Credit Insurance</strong><p style="font-size:11px;color:#57606a;margin-top:2px;">Protects exporters if buyer fails to pay (accounts receivable risk).</p></div>
+        <div style="padding:10px 12px;background:#f0fdf4;border-radius:7px;border-left:4px solid #10b981;"><strong style="font-size:12px;">⚓ Marine Insurance</strong><p style="font-size:11px;color:#57606a;margin-top:2px;">Covers ships, cargo &amp; transport between origin and final destination.</p></div>
+        <div style="padding:10px 12px;background:#f5f3ff;border-radius:7px;border-left:4px solid #8b5cf6;"><strong style="font-size:12px;">🏛️ Political Risk Insurance</strong><p style="font-size:11px;color:#57606a;margin-top:2px;">Covers losses due to political instability, war or government actions.</p></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">🌍 Importance of International Trade Insurance (Chapter 5)</div>
+      <div style="display:flex;flex-direction:column;gap:9px;">
+        <div style="display:flex;gap:10px;align-items:flex-start;padding:10px;background:#f7f8fa;border-radius:7px;"><span style="font-size:16px;">🛡️</span><div><strong style="font-size:12px;">Risk Mitigation</strong><p style="font-size:11px;color:#57606a;margin-top:2px;">Comprehensive protection against trade, political and transit hazards.</p></div></div>
+        <div style="display:flex;gap:10px;align-items:flex-start;padding:10px;background:#f7f8fa;border-radius:7px;"><span style="font-size:16px;">💼</span><div><strong style="font-size:12px;">Financial Stability</strong><p style="font-size:11px;color:#57606a;margin-top:2px;">Lowers risk exposure and improves resilience to enter new markets.</p></div></div>
+        <div style="display:flex;gap:10px;align-items:flex-start;padding:10px;background:#f7f8fa;border-radius:7px;"><span style="font-size:16px;">⚖️</span><div><strong style="font-size:12px;">Legal Compliance</strong><p style="font-size:11px;color:#57606a;margin-top:2px;">Ensures fulfilment of international trade standards and obligations.</p></div></div>
+        <div style="display:flex;gap:10px;align-items:flex-start;padding:10px;background:#f7f8fa;border-radius:7px;"><span style="font-size:16px;">🌐</span><div><strong style="font-size:12px;">Enables Market Expansion</strong><p style="font-size:11px;color:#57606a;margin-top:2px;">Empowers businesses to expand into new or riskier international markets.</p></div></div>
+        <div style="display:flex;gap:10px;align-items:flex-start;padding:10px;background:#f7f8fa;border-radius:7px;"><span style="font-size:16px;">📈</span><div><strong style="font-size:12px;">Fosters Economic Growth</strong><p style="font-size:11px;color:#57606a;margin-top:2px;">Reduces risk, promotes confidence and facilitates increased trade volumes.</p></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  DPP50113 · Principles of Risk Management and Insurance · PDP Dashboard &nbsp;|&nbsp; Made with IBM Bob
+</footer>
+
+<script>
+  function switchTab(id, btn) {
+    document.querySelectorAll('.tab-content').forEach(function(el) { el.classList.remove('active'); });
+    document.querySelectorAll('.tab-btn').forEach(function(el) { el.classList.remove('active'); });
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+  window.addEventListener('load', function() {
+    new Chart(document.getElementById('chartMethods'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Risk Avoidance','Loss Control','Risk Retention','Risk Transfer (Insurance)'],
+        datasets: [{ data:[15,30,20,35], backgroundColor:['#ef4444','#f59e0b','#3b82f6','#10b981'], borderWidth:2, borderColor:'#fff' }]
+      },
+      options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{ font:{size:10}, boxWidth:12, padding:8 } } } }
+    });
+    new Chart(document.getElementById('chartTradeRisk'), {
+      type: 'bar',
+      data: {
+        labels: ['Transport & Logistics','Credit Risk','Currency Risk','Delivery Risk','Political Risk','Quality Risk','Legal Risk','Unforeseen','Cultural'],
+        datasets: [{ label:'Exposure (%)', data:[20,15,15,15,10,10,5,5,5], backgroundColor:['#ef4444','#f97316','#f59e0b','#eab308','#84cc16','#22c55e','#06b6d4','#8b5cf6','#ec4899'], borderRadius:4, borderWidth:0 }]
+      },
+      options: { indexAxis:'y', responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ x:{ticks:{font:{size:9}},grid:{color:'#f0f0f0'}}, y:{ticks:{font:{size:10}}} } }
+    });
+    new Chart(document.getElementById('chartTradeIns'), {
+      type: 'pie',
+      data: {
+        labels: ['Marine Insurance','Cargo Insurance','Credit Insurance','Currency Insurance','Product Liability','Political Risk'],
+        datasets: [{ data:[25,20,20,15,12,8], backgroundColor:['#3b82f6','#f59e0b','#ef4444','#10b981','#8b5cf6','#ec4899'], borderWidth:2, borderColor:'#fff' }]
+      },
+      options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{ font:{size:10}, boxWidth:12, padding:7 } } } }
+    });
+  });
+</script>
+</body>
+</html>
