@@ -14,8 +14,8 @@
     header h1 { font-size: 20px; font-weight: 700; }
     header p  { font-size: 12px; opacity: 0.75; margin-top: 2px; }
 
-    .tab-nav { background: #fff; border-bottom: 2px solid #e5e7eb; display: flex; padding: 0 32px; gap: 4px; }
-    .tab-btn { padding: 14px 22px; border: none; background: none; cursor: pointer; font-size: 13px; font-weight: 600; color: #57606a; border-bottom: 3px solid transparent; margin-bottom: -2px; transition: color 0.2s, border-color 0.2s; }
+    .tab-nav { background: #fff; border-bottom: 2px solid #e5e7eb; display: flex; padding: 0 32px; gap: 4px; flex-wrap: wrap; }
+    .tab-btn { padding: 14px 20px; border: none; background: none; cursor: pointer; font-size: 13px; font-weight: 600; color: #57606a; border-bottom: 3px solid transparent; margin-bottom: -2px; transition: color 0.2s, border-color 0.2s; }
     .tab-btn:hover { color: #1a3a5c; }
     .tab-btn.active { color: #1a3a5c; border-bottom-color: #3b82d4; }
 
@@ -39,7 +39,7 @@
     .step { display: flex; align-items: flex-start; gap: 12px; }
     .step-num { flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%; background: #1a3a5c; color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
     .step-body strong { font-size: 12px; color: #1a3a5c; display: block; }
-    .step-body span   { font-size: 11px; color: #57606a; }
+    .step-body span { font-size: 11px; color: #57606a; }
     .step-arrow { color: #3b82d4; padding-left: 12px; }
 
     .method-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -88,12 +88,41 @@
     .rl.l { background: #dcfce7; color: #166534; }
 
     .chart-wrap { position: relative; height: 200px; }
+
+    /* ── Flash Cards ── */
+    .flashcard { height: 110px; cursor: pointer; perspective: 600px; }
+    .fc-inner { position: relative; width: 100%; height: 100%; transition: transform 0.5s; transform-style: preserve-3d; }
+    .flashcard.flipped .fc-inner { transform: rotateY(180deg); }
+    .fc-front, .fc-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 10px; display: flex; align-items: center; justify-content: center; padding: 12px; text-align: center; }
+    .fc-front { background: #1a3a5c; color: #fff; font-size: 13px; font-weight: 700; }
+    .fc-back  { background: #3b82d4; color: #fff; transform: rotateY(180deg); font-size: 11px; font-weight: 500; line-height: 1.5; }
+
+    /* ── Drag & Drop ── */
+    .drag-item { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 7px; padding: 9px 12px; font-size: 11px; cursor: grab; color: #1a3a5c; }
+    .drag-item:active { cursor: grabbing; opacity: 0.7; }
+    .drop-zone { border: 2px dashed #d1d5db; border-radius: 8px; padding: 7px 10px; min-height: 44px; display: flex; align-items: center; gap: 8px; }
+    .drop-zone.over { border-color: #3b82d4; background: #eff6ff; }
+    .dz-label { font-size: 11px; font-weight: 700; color: #1a3a5c; white-space: nowrap; min-width: 120px; }
+    .dz-slot { flex: 1; font-size: 11px; color: #57606a; }
+    .drop-zone.correct { border-color: #10b981; background: #f0fdf4; }
+    .drop-zone.wrong   { border-color: #ef4444; background: #fff5f5; }
+
+    /* ── MCQ Quiz ── */
+    .quiz-q { margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid #f0f0f0; }
+    .quiz-q .q-text { font-size: 13px; font-weight: 600; color: #1a3a5c; margin-bottom: 8px; }
+    .quiz-q label { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; padding: 7px 10px; border-radius: 6px; cursor: pointer; border: 1px solid transparent; margin-bottom: 4px; }
+    .quiz-q label:hover { background: #f7f8fa; }
+    .quiz-q label.correct { background: #dcfce7 !important; border-color: #10b981 !important; color: #166534; }
+    .quiz-q label.wrong   { background: #fee2e2 !important; border-color: #ef4444 !important; color: #991b1b; }
+    .quiz-q label.show-correct { background: #dcfce7 !important; border-color: #10b981 !important; }
+
     footer { text-align: center; padding: 16px; font-size: 11px; color: #57606a; border-top: 1px solid #e5e7eb; background: #fff; margin-top: 32px; }
 
     @media (max-width: 768px) {
       .grid-2, .principles-grid { grid-template-columns: 1fr; }
       .claim-steps { flex-direction: column; }
       .claim-step:not(:last-child)::after { display: none; }
+      .tab-btn { padding: 10px 12px; font-size: 12px; }
     }
   </style>
 </head>
@@ -111,9 +140,10 @@
   <button class="tab-btn active" onclick="switchTab('tab1',this)">📊 Risk Management</button>
   <button class="tab-btn" onclick="switchTab('tab2',this)">🛡️ Insurance Principles &amp; Classes</button>
   <button class="tab-btn" onclick="switchTab('tab3',this)">🌐 International Trade</button>
+  <button class="tab-btn" onclick="switchTab('tab4',this)">🎮 Interactive Games</button>
 </div>
 
-<!-- TAB 1 -->
+<!-- ═══ TAB 1: RISK MANAGEMENT ═══ -->
 <div id="tab1" class="tab-content active">
   <p class="section-title">Risk Management Overview</p>
   <p class="section-desc">Chapter 1 · Concept of Risk, Hazard, Categories, Characteristics of Insurable Risk &amp; Risk Management Process</p>
@@ -125,11 +155,7 @@
         <thead>
           <tr>
             <th style="width:110px;text-align:left;padding-left:4px;">Likelihood ↓ / Severity →</th>
-            <th>Insignificant<br/><small>1</small></th>
-            <th>Minor<br/><small>2</small></th>
-            <th>Moderate<br/><small>3</small></th>
-            <th>Major<br/><small>4</small></th>
-            <th>Catastrophic<br/><small>5</small></th>
+            <th>Insignificant<br/><small>1</small></th><th>Minor<br/><small>2</small></th><th>Moderate<br/><small>3</small></th><th>Major<br/><small>4</small></th><th>Catastrophic<br/><small>5</small></th>
           </tr>
         </thead>
         <tbody>
@@ -212,7 +238,7 @@
   </div>
 </div>
 
-<!-- TAB 2 -->
+<!-- ═══ TAB 2: INSURANCE PRINCIPLES ═══ -->
 <div id="tab2" class="tab-content">
   <p class="section-title">Insurance Principles &amp; Classes</p>
   <p class="section-desc">Chapter 2, 3 &amp; 4 · How Insurance Works, 6 Principles, Operations &amp; Classes of Insurance</p>
@@ -301,7 +327,7 @@
   </div>
 </div>
 
-<!-- TAB 3 -->
+<!-- ═══ TAB 3: INTERNATIONAL TRADE ═══ -->
 <div id="tab3" class="tab-content">
   <p class="section-title">International Trade Insurance</p>
   <p class="section-desc">Chapter 5 · Types of Risk in Export/Import, Importance of Trade Insurance &amp; Types of Trade Insurance</p>
@@ -360,17 +386,85 @@
   </div>
 </div>
 
+<!-- ═══ TAB 4: INTERACTIVE GAMES ═══ -->
+<div id="tab4" class="tab-content">
+  <p class="section-title">🎮 Interactive Games</p>
+  <p class="section-desc">Test your knowledge — Flash Cards · Drag &amp; Drop Matching · Quiz MCQ (Chapter 1–5)</p>
+
+  <!-- FLASH CARDS -->
+  <div style="font-size:12px;font-weight:700;color:#57606a;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px;">🃏 Flash Cards — Klik kad untuk tunjuk definisi</div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:30px;">
+    <div class="flashcard" onclick="flipCard(this)"><div class="fc-inner"><div class="fc-front">Pure Risk</div><div class="fc-back">Possibility of loss or no loss only. No chance of profit.<br/><br/>📌 e.g. fire, theft, accident</div></div></div>
+    <div class="flashcard" onclick="flipCard(this)"><div class="fc-inner"><div class="fc-front">Utmost Good Faith</div><div class="fc-back">Positive duty to disclose ALL material facts fully &amp; accurately, whether asked or not.</div></div></div>
+    <div class="flashcard" onclick="flipCard(this)"><div class="fc-inner"><div class="fc-front">Indemnity</div><div class="fc-back">Restore insured to same financial position as before the loss. No profit from insurance.</div></div></div>
+    <div class="flashcard" onclick="flipCard(this)"><div class="fc-inner"><div class="fc-front">Subrogation</div><div class="fc-back">After paying claim, insurer exercises insured's rights to recover from negligent 3rd party.</div></div></div>
+    <div class="flashcard" onclick="flipCard(this)"><div class="fc-inner"><div class="fc-front">Contribution</div><div class="fc-back">Multiple policies covering same loss must share payment proportionately.</div></div></div>
+    <div class="flashcard" onclick="flipCard(this)"><div class="fc-inner"><div class="fc-front">Proximate Cause</div><div class="fc-back">Primary dominant cause setting in motion events leading to loss. Determines insurer's liability.</div></div></div>
+    <div class="flashcard" onclick="flipCard(this)"><div class="fc-inner"><div class="fc-front">Reinsurance</div><div class="fc-back">Primary insurer transfers part of risk to reinsurer to increase capacity &amp; stabilise profits.</div></div></div>
+    <div class="flashcard" onclick="flipCard(this)"><div class="fc-inner"><div class="fc-front">Law of Large Numbers</div><div class="fc-back">The greater the number of similar risks, the more accurately the insurer can predict future losses.</div></div></div>
+  </div>
+
+  <!-- DRAG & DROP -->
+  <div style="font-size:12px;font-weight:700;color:#57606a;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px;">🔀 Drag &amp; Drop — Padankan Situasi dengan Prinsip Insurans</div>
+  <div style="background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:20px;margin-bottom:30px;">
+    <p style="font-size:12px;color:#57606a;margin-bottom:14px;">Seret (drag) kotak <strong>Situasi</strong> di kiri ke <strong>Prinsip</strong> yang betul di kanan.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+      <div>
+        <div style="font-size:11px;font-weight:700;color:#57606a;text-transform:uppercase;margin-bottom:8px;">📦 Situasi / Contoh</div>
+        <div id="drag-pool" style="display:flex;flex-direction:column;gap:8px;">
+          <div class="drag-item" draggable="true" ondragstart="dragStart(event)" data-answer="Insurable Interest" id="d1">Ahmad cuba tuntut insurans rumah yang sudah dijual kepada Kamal</div>
+          <div class="drag-item" draggable="true" ondragstart="dragStart(event)" data-answer="Utmost Good Faith" id="d2">Sarah tidak dedahkan penyakit asthma semasa mohon insurans</div>
+          <div class="drag-item" draggable="true" ondragstart="dragStart(event)" data-answer="Indemnity" id="d3">Insurans bayar kos baiki kereta ke keadaan asal selepas kemalangan</div>
+          <div class="drag-item" draggable="true" ondragstart="dragStart(event)" data-answer="Subrogation" id="d4">Insurer tuntut balik daripada pemandu lori cuai selepas bayar pampasan</div>
+          <div class="drag-item" draggable="true" ondragstart="dragStart(event)" data-answer="Contribution" id="d5">Dua polisi RM100k berkongsi bayar kerugian RM80k</div>
+          <div class="drag-item" draggable="true" ondragstart="dragStart(event)" data-answer="Proximate Cause" id="d6">Kebakaran berlaku kerana litar pintas — tentukan sama ada tuntutan dibayar</div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:700;color:#57606a;text-transform:uppercase;margin-bottom:8px;">🎯 Prinsip Insurans</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div class="drop-zone" ondragover="allowDrop(event)" ondrop="dropItem(event)" ondragleave="dragLeave(event)" data-label="Insurable Interest"><span class="dz-label">Insurable Interest</span><div class="dz-slot"></div></div>
+          <div class="drop-zone" ondragover="allowDrop(event)" ondrop="dropItem(event)" ondragleave="dragLeave(event)" data-label="Utmost Good Faith"><span class="dz-label">Utmost Good Faith</span><div class="dz-slot"></div></div>
+          <div class="drop-zone" ondragover="allowDrop(event)" ondrop="dropItem(event)" ondragleave="dragLeave(event)" data-label="Indemnity"><span class="dz-label">Indemnity</span><div class="dz-slot"></div></div>
+          <div class="drop-zone" ondragover="allowDrop(event)" ondrop="dropItem(event)" ondragleave="dragLeave(event)" data-label="Subrogation"><span class="dz-label">Subrogation</span><div class="dz-slot"></div></div>
+          <div class="drop-zone" ondragover="allowDrop(event)" ondrop="dropItem(event)" ondragleave="dragLeave(event)" data-label="Contribution"><span class="dz-label">Contribution</span><div class="dz-slot"></div></div>
+          <div class="drop-zone" ondragover="allowDrop(event)" ondrop="dropItem(event)" ondragleave="dragLeave(event)" data-label="Proximate Cause"><span class="dz-label">Proximate Cause</span><div class="dz-slot"></div></div>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:14px;display:flex;gap:10px;">
+      <button onclick="checkDrop()" style="background:#1a3a5c;color:#fff;border:none;padding:9px 20px;border-radius:7px;cursor:pointer;font-size:13px;font-weight:600;">✅ Semak Jawapan</button>
+      <button onclick="resetDrop()" style="background:#f7f8fa;color:#1a3a5c;border:1px solid #e5e7eb;padding:9px 20px;border-radius:7px;cursor:pointer;font-size:13px;font-weight:600;">🔄 Reset</button>
+    </div>
+    <div id="drop-result" style="margin-top:12px;font-size:13px;font-weight:600;"></div>
+  </div>
+
+  <!-- MCQ QUIZ -->
+  <div style="font-size:12px;font-weight:700;color:#57606a;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px;">❓ Quiz MCQ — 10 Soalan (Chapter 1–5)</div>
+  <div style="background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:20px;">
+    <div id="quiz-container"></div>
+    <div style="display:flex;gap:10px;margin-top:16px;align-items:center;flex-wrap:wrap;">
+      <button onclick="submitQuiz()" id="btn-submit" style="background:#1a3a5c;color:#fff;border:none;padding:9px 24px;border-radius:7px;cursor:pointer;font-size:13px;font-weight:600;">✅ Hantar Jawapan</button>
+      <button onclick="resetQuiz()" style="background:#f7f8fa;color:#1a3a5c;border:1px solid #e5e7eb;padding:9px 20px;border-radius:7px;cursor:pointer;font-size:13px;font-weight:600;">🔄 Cuba Lagi</button>
+      <div id="quiz-score" style="font-size:14px;font-weight:700;"></div>
+    </div>
+  </div>
+</div>
+
 <footer>
   DPP50113 · Principles of Risk Management and Insurance · PDP Dashboard &nbsp;|&nbsp; Made with IBM Bob
 </footer>
 
 <script>
+  /* ── Tab switcher ── */
   function switchTab(id, btn) {
     document.querySelectorAll('.tab-content').forEach(function(el) { el.classList.remove('active'); });
     document.querySelectorAll('.tab-btn').forEach(function(el) { el.classList.remove('active'); });
     document.getElementById(id).classList.add('active');
     btn.classList.add('active');
   }
+
+  /* ── Charts ── */
   window.addEventListener('load', function() {
     new Chart(document.getElementById('chartMethods'), {
       type: 'doughnut',
@@ -397,6 +491,100 @@
       options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{ font:{size:10}, boxWidth:12, padding:7 } } } }
     });
   });
+
+  /* ── Flash Cards ── */
+  function flipCard(el) { el.classList.toggle('flipped'); }
+
+  /* ── Drag & Drop ── */
+  var draggedId = null;
+  function dragStart(e) { draggedId = e.target.id; }
+  function allowDrop(e) { e.preventDefault(); e.currentTarget.classList.add('over'); }
+  function dragLeave(e) { e.currentTarget.classList.remove('over'); }
+  function dropItem(e) {
+    e.preventDefault();
+    var zone = e.currentTarget;
+    zone.classList.remove('over');
+    var item = document.getElementById(draggedId);
+    if (!item) return;
+    var slot = zone.querySelector('.dz-slot');
+    var existing = slot.querySelector('.drag-item');
+    if (existing) document.getElementById('drag-pool').appendChild(existing);
+    slot.appendChild(item);
+  }
+  function checkDrop() {
+    var zones = document.querySelectorAll('.drop-zone');
+    var correct = 0;
+    zones.forEach(function(zone) {
+      var label = zone.dataset.label;
+      var item = zone.querySelector('.drag-item');
+      zone.classList.remove('correct','wrong');
+      if (item) {
+        if (item.dataset.answer === label) { zone.classList.add('correct'); correct++; }
+        else { zone.classList.add('wrong'); }
+      }
+    });
+    var res = document.getElementById('drop-result');
+    res.innerHTML = correct === 6 ? '🎉 Tahniah! Semua 6/6 betul!' : '📝 ' + correct + '/6 betul. Cuba lagi!';
+    res.style.color = correct === 6 ? '#166534' : '#9a3412';
+  }
+  function resetDrop() {
+    var pool = document.getElementById('drag-pool');
+    document.querySelectorAll('.dz-slot').forEach(function(slot) {
+      var item = slot.querySelector('.drag-item');
+      if (item) pool.appendChild(item);
+    });
+    document.querySelectorAll('.drop-zone').forEach(function(z) { z.classList.remove('correct','wrong'); });
+    document.getElementById('drop-result').innerHTML = '';
+  }
+
+  /* ── MCQ Quiz ── */
+  var questions = [
+    { q:"1. Apakah definisi 'Hazard' dalam konteks pengurusan risiko?", opts:["Punca kerugian seperti kebakaran atau banjir","Keadaan yang meningkatkan kemungkinan berlakunya kerugian","Ketidakpastian tentang masa depan","Kerugian kewangan yang berlaku"], ans:1 },
+    { q:"2. Prinsip insurans yang menghalang pemegang polisi daripada mendapat keuntungan daripada tuntutan adalah:", opts:["Insurable Interest","Utmost Good Faith","Indemnity","Subrogation"], ans:2 },
+    { q:"3. Seseorang yang ingin menginsuranskan sesuatu MESTI memiliki:", opts:["Wang yang cukup untuk membayar premium","Kepentingan boleh diinsuranskan (Insurable Interest)","Rekod tuntutan yang bersih","Kelulusan daripada Bank Negara Malaysia"], ans:1 },
+    { q:"4. 'Law of Large Numbers' dalam insurans bermaksud:", opts:["Lebih ramai orang membeli insurans, lebih murah premium","Lebih besar jumlah risiko yang serupa, lebih tepat jangkaan kerugian","Hanya syarikat besar boleh menawarkan insurans","Semua pemegang polisi mesti membayar jumlah yang sama"], ans:1 },
+    { q:"5. Apakah maksud 'Subrogation' dalam insurans?", opts:["Insurans melindungi semua jenis risiko","Selepas membayar tuntutan, insurer berhak menuntut balik daripada pihak ketiga yang cuai","Polisi insurans boleh dipindah milik kepada orang lain","Premium insurans dikira berdasarkan umur pemegang polisi"], ans:1 },
+    { q:"6. Jenis insurans nyawa yang menggabungkan perlindungan DAN simpanan ialah:", opts:["Term Life Insurance","Whole Life Insurance","Endowment Insurance","Life Annuity"], ans:2 },
+    { q:"7. Risiko yang mempengaruhi keseluruhan ekonomi dipanggil:", opts:["Pure Risk","Speculative Risk","Fundamental Risk","Particular Risk"], ans:2 },
+    { q:"8. Dalam Perdagangan Antarabangsa, 'Credit Insurance' melindungi:", opts:["Kerosakan barang semasa pengangkutan","Pembeli gagal membuat bayaran kepada pengeksport","Perubahan kadar tukaran mata wang","Perubahan undang-undang di negara pengimport"], ans:1 },
+    { q:"9. Langkah PERTAMA dalam Proses Pengurusan Risiko ialah:", opts:["Memilih teknik pengendalian risiko","Melaksanakan program pengurusan risiko","Mengenal pasti pendedahan kerugian (Loss Exposures)","Mengawal dan menyemak program"], ans:2 },
+    { q:"10. 'Proximate Cause' dalam insurans merujuk kepada:", opts:["Premium terakhir yang dibayar sebelum tuntutan","Punca utama yang mencetuskan siri kejadian sehingga berlakunya kerugian","Jumlah maksimum yang boleh dituntut","Tempoh masa untuk membuat tuntutan"], ans:1 }
+  ];
+  function buildQuiz() {
+    var html = '';
+    questions.forEach(function(q, i) {
+      html += '<div class="quiz-q"><div class="q-text">' + q.q + '</div>';
+      q.opts.forEach(function(opt, j) {
+        html += '<label id="lbl-'+i+'-'+j+'"><input type="radio" name="q'+i+'" value="'+j+'" /> '+opt+'</label>';
+      });
+      html += '</div>';
+    });
+    document.getElementById('quiz-container').innerHTML = html;
+    document.getElementById('quiz-score').innerHTML = '';
+    document.getElementById('btn-submit').disabled = false;
+  }
+  function submitQuiz() {
+    var score = 0;
+    questions.forEach(function(q, i) {
+      var sel = document.querySelector('input[name="q'+i+'"]:checked');
+      var answered = sel ? parseInt(sel.value) : -1;
+      q.opts.forEach(function(opt, j) {
+        var lbl = document.getElementById('lbl-'+i+'-'+j);
+        lbl.classList.remove('correct','wrong','show-correct');
+        document.querySelector('#lbl-'+i+'-'+j+' input').disabled = true;
+        if (j === q.ans) lbl.classList.add('show-correct');
+        if (answered === j && j === q.ans) { lbl.classList.add('correct'); score++; }
+        else if (answered === j && j !== q.ans) lbl.classList.add('wrong');
+      });
+    });
+    var pct = Math.round(score / questions.length * 100);
+    var msg = score >= 8 ? '🎉 Cemerlang!' : score >= 6 ? '👍 Bagus!' : '📚 Teruskan belajar!';
+    document.getElementById('quiz-score').innerHTML = msg + ' Skor: ' + score + '/' + questions.length + ' (' + pct + '%)';
+    document.getElementById('quiz-score').style.color = score >= 8 ? '#166534' : score >= 6 ? '#854d0e' : '#991b1b';
+    document.getElementById('btn-submit').disabled = true;
+  }
+  function resetQuiz() { buildQuiz(); }
+  buildQuiz();
 </script>
 </body>
 </html>
